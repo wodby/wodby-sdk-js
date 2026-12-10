@@ -27,6 +27,7 @@ import type {
   ProblemDetails,
   SetStringValueInput,
   UpdateAppRouteInput,
+  UptimeCheckDetail,
   UptimeCheckOverview,
 } from '../models/index';
 
@@ -48,6 +49,10 @@ export interface DeleteAppRouteSettingRequest {
 }
 
 export interface GetAppRouteRequest {
+    id: number;
+}
+
+export interface GetUptimeCheckRequest {
     id: number;
 }
 
@@ -189,6 +194,22 @@ export interface AppRoutesApiInterface {
      * Get app route
      */
     getAppRoute(requestParameters: GetAppRouteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppRoute>;
+
+    /**
+     * Returns one uptime check of a custom domain with its outages of the last 30 days, newest first. Like the list, it needs organization-wide view access, and the check\'s app environment must be one the caller can view. Change its settings through the update endpoint of its route.
+     * @summary Get an uptime check
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AppRoutesApiInterface
+     */
+    getUptimeCheckRaw(requestParameters: GetUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UptimeCheckDetail>>;
+
+    /**
+     * Returns one uptime check of a custom domain with its outages of the last 30 days, newest first. Like the list, it needs organization-wide view access, and the check\'s app environment must be one the caller can view. Change its settings through the update endpoint of its route.
+     * Get an uptime check
+     */
+    getUptimeCheck(requestParameters: GetUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UptimeCheckDetail>;
 
     /**
      * Returns the app environment\'s default route settings. Every route inherits them unless it overrides them.
@@ -585,6 +606,45 @@ export class AppRoutesApi extends runtime.BaseAPI implements AppRoutesApiInterfa
      */
     async getAppRoute(requestParameters: GetAppRouteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppRoute> {
         const response = await this.getAppRouteRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Returns one uptime check of a custom domain with its outages of the last 30 days, newest first. Like the list, it needs organization-wide view access, and the check\'s app environment must be one the caller can view. Change its settings through the update endpoint of its route.
+     * Get an uptime check
+     */
+    async getUptimeCheckRaw(requestParameters: GetUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UptimeCheckDetail>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getUptimeCheck().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/uptime-checks/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Returns one uptime check of a custom domain with its outages of the last 30 days, newest first. Like the list, it needs organization-wide view access, and the check\'s app environment must be one the caller can view. Change its settings through the update endpoint of its route.
+     * Get an uptime check
+     */
+    async getUptimeCheck(requestParameters: GetUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UptimeCheckDetail> {
+        const response = await this.getUptimeCheckRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

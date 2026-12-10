@@ -21713,6 +21713,202 @@ export type UptimeCheckInactiveReasonEnum = typeof UptimeCheckInactiveReasonEnum
 /**
  * 
  * @export
+ * @interface UptimeCheckDetail
+ */
+export interface UptimeCheckDetail {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof UptimeCheckDetail
+     */
+    enabled: boolean;
+    /**
+     * The path, optionally with a query, requested instead of the route's own path. Null requests the route's path.
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    path?: string | null;
+    /**
+     * Whether only 2xx and 3xx answers count as up. Otherwise any answer below 500 does.
+     * @type {boolean}
+     * @memberof UptimeCheckDetail
+     */
+    requireSuccess: boolean;
+    /**
+     * UNKNOWN until the domain has passed a check. PAUSED means the domain has been down for 7 days and is checked once an hour.
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    state: UptimeCheckDetailStateEnum;
+    /**
+     * Why the domain isn't checked right now, null while it is. When several apply, the one most directly in the customer's hands is given.
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    inactiveReason?: UptimeCheckDetailInactiveReasonEnum | null;
+    /**
+     * When the domain was first seen pointing somewhere. Checks start after this.
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    resolvedAt?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    lastCheckedAt?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    lastStatusCode?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    lastErrorKind?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    lastResponseMs?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    downSince?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    id: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheckDetail
+     */
+    host: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    appInstanceId: number;
+    /**
+     * The domain's route to link to, the main or primary one, otherwise the one with the shortest path.
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    routeId: number;
+    /**
+     * The percentage of the last 30 days the domain answered, counted from when it first resolved. Null until it has been checked.
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    uptime30d?: number | null;
+    /**
+     * How many outages started or continued in the last 30 days.
+     * @type {number}
+     * @memberof UptimeCheckDetail
+     */
+    incidents30d: number;
+    /**
+     * The outages that started or continued in the last 30 days, newest first.
+     * @type {Array<UptimeCheckIncident>}
+     * @memberof UptimeCheckDetail
+     */
+    incidents: Array<UptimeCheckIncident>;
+}
+
+
+/**
+ * @export
+ */
+export const UptimeCheckDetailStateEnum = {
+    Unknown: 'UNKNOWN',
+    Up: 'UP',
+    Down: 'DOWN',
+    Paused: 'PAUSED'
+} as const;
+export type UptimeCheckDetailStateEnum = typeof UptimeCheckDetailStateEnum[keyof typeof UptimeCheckDetailStateEnum];
+
+/**
+ * @export
+ */
+export const UptimeCheckDetailInactiveReasonEnum = {
+    SwitchedOff: 'SWITCHED_OFF',
+    Plan: 'PLAN',
+    EnvironmentUnavailable: 'ENVIRONMENT_UNAVAILABLE',
+    MaintenanceMode: 'MAINTENANCE_MODE',
+    RoutesDisabled: 'ROUTES_DISABLED',
+    NotResolved: 'NOT_RESOLVED'
+} as const;
+export type UptimeCheckDetailInactiveReasonEnum = typeof UptimeCheckDetailInactiveReasonEnum[keyof typeof UptimeCheckDetailInactiveReasonEnum];
+
+/**
+ * 
+ * @export
+ * @interface UptimeCheckIncident
+ */
+export interface UptimeCheckIncident {
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheckIncident
+     */
+    id: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheckIncident
+     */
+    startedAt: string;
+    /**
+     * When the domain answered again. Null while the outage goes on.
+     * @type {string}
+     * @memberof UptimeCheckIncident
+     */
+    resolvedAt: string | null;
+    /**
+     * Since when the domain is checked once an hour, because the outage has lasted 7 days.
+     * @type {string}
+     * @memberof UptimeCheckIncident
+     */
+    pausedAt: string | null;
+    /**
+     * Why the check failed when the outage started, such as dns, connect, tls, timeout, server_error or unexpected_status.
+     * @type {string}
+     * @memberof UptimeCheckIncident
+     */
+    errorKind: string;
+    /**
+     * The HTTP status the domain answered with when the outage started, if it answered.
+     * @type {number}
+     * @memberof UptimeCheckIncident
+     */
+    statusCode: number | null;
+    /**
+     * The automatic task recorded when the outage started. Its log shows why the check failed.
+     * @type {number}
+     * @memberof UptimeCheckIncident
+     */
+    downTaskId: number | null;
+    /**
+     * The automatic task recorded when the domain came back. Null while the outage goes on.
+     * @type {number}
+     * @memberof UptimeCheckIncident
+     */
+    recoveredTaskId: number | null;
+}
+/**
+ * 
+ * @export
  * @interface UptimeCheckOverview
  */
 export interface UptimeCheckOverview {
