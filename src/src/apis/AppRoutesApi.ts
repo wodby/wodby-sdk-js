@@ -19,6 +19,7 @@ import type {
   AppRouteSetting,
   AppRouteSettingName,
   AppRouteSettingsInput,
+  AppRouteUptimeCheckInput,
   BulkAppRouteOperationInput,
   EffectiveAppRouteSetting,
   NewAppRouteInput,
@@ -26,6 +27,7 @@ import type {
   ProblemDetails,
   SetStringValueInput,
   UpdateAppRouteInput,
+  UptimeCheckOverview,
 } from '../models/index';
 
 export interface BulkOperateAppRoutesRequest {
@@ -65,6 +67,11 @@ export interface ListEffectiveAppRouteSettingsRequest {
     id: number;
 }
 
+export interface ListUptimeChecksRequest {
+    orgId?: number;
+    projectIds?: string;
+}
+
 export interface ReplaceAppEnvironmentRouteSettingsRequest {
     id: number;
     appRouteSettingsInput: AppRouteSettingsInput;
@@ -88,6 +95,11 @@ export interface SetAppRouteSettingRequest {
 export interface UpdateAppRouteRequest {
     id: number;
     updateAppRouteInput: UpdateAppRouteInput;
+}
+
+export interface UpdateAppRouteUptimeCheckRequest {
+    id: number;
+    appRouteUptimeCheckInput: AppRouteUptimeCheckInput;
 }
 
 /**
@@ -243,6 +255,23 @@ export interface AppRoutesApiInterface {
     listEffectiveAppRouteSettings(requestParameters: ListEffectiveAppRouteSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<EffectiveAppRouteSetting>>;
 
     /**
+     * Returns the uptime checks of the custom domains in the app environments the caller can view, with the organization\'s usage of its included checks. Needs organization-wide view access, so members limited to some projects are refused.
+     * @summary List uptime checks
+     * @param {number} [orgId] Optional for API-key requests; defaults to the API key\&#39;s organization. If provided, it must match the key\&#39;s organization.
+     * @param {string} [projectIds] Comma-separated project ids
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AppRoutesApiInterface
+     */
+    listUptimeChecksRaw(requestParameters: ListUptimeChecksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UptimeCheckOverview>>;
+
+    /**
+     * Returns the uptime checks of the custom domains in the app environments the caller can view, with the organization\'s usage of its included checks. Needs organization-wide view access, so members limited to some projects are refused.
+     * List uptime checks
+     */
+    listUptimeChecks(requestParameters: ListUptimeChecksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UptimeCheckOverview>;
+
+    /**
      * Replaces all default route settings of the app environment. A setting left out is removed, so routes fall back to the service default. Returns the stored settings.
      * @summary Replace app environment default route settings
      * @param {number} id 
@@ -326,6 +355,23 @@ export interface AppRoutesApiInterface {
      * Update app route
      */
     updateAppRoute(requestParameters: UpdateAppRouteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppRoute>;
+
+    /**
+     * Changes the uptime check of the route\'s domain. A domain has one check, so this applies to all of its routes, and omitted fields keep their value. Turning a check on requires a paid plan and one of the organization\'s included checks. Wodby-managed routes, wildcard domains and routes behind App Access have no uptime check.
+     * @summary Update the uptime check of a domain
+     * @param {number} id 
+     * @param {AppRouteUptimeCheckInput} appRouteUptimeCheckInput 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AppRoutesApiInterface
+     */
+    updateAppRouteUptimeCheckRaw(requestParameters: UpdateAppRouteUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AppRoute>>;
+
+    /**
+     * Changes the uptime check of the route\'s domain. A domain has one check, so this applies to all of its routes, and omitted fields keep their value. Turning a check on requires a paid plan and one of the organization\'s included checks. Wodby-managed routes, wildcard domains and routes behind App Access have no uptime check.
+     * Update the uptime check of a domain
+     */
+    updateAppRouteUptimeCheck(requestParameters: UpdateAppRouteUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppRoute>;
 
 }
 
@@ -703,6 +749,46 @@ export class AppRoutesApi extends runtime.BaseAPI implements AppRoutesApiInterfa
     }
 
     /**
+     * Returns the uptime checks of the custom domains in the app environments the caller can view, with the organization\'s usage of its included checks. Needs organization-wide view access, so members limited to some projects are refused.
+     * List uptime checks
+     */
+    async listUptimeChecksRaw(requestParameters: ListUptimeChecksRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UptimeCheckOverview>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['orgId'] != null) {
+            queryParameters['orgId'] = requestParameters['orgId'];
+        }
+
+        if (requestParameters['projectIds'] != null) {
+            queryParameters['projectIds'] = requestParameters['projectIds'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/uptime-checks`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Returns the uptime checks of the custom domains in the app environments the caller can view, with the organization\'s usage of its included checks. Needs organization-wide view access, so members limited to some projects are refused.
+     * List uptime checks
+     */
+    async listUptimeChecks(requestParameters: ListUptimeChecksRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UptimeCheckOverview> {
+        const response = await this.listUptimeChecksRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Replaces all default route settings of the app environment. A setting left out is removed, so routes fall back to the service default. Returns the stored settings.
      * Replace app environment default route settings
      */
@@ -941,6 +1027,55 @@ export class AppRoutesApi extends runtime.BaseAPI implements AppRoutesApiInterfa
      */
     async updateAppRoute(requestParameters: UpdateAppRouteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppRoute> {
         const response = await this.updateAppRouteRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Changes the uptime check of the route\'s domain. A domain has one check, so this applies to all of its routes, and omitted fields keep their value. Turning a check on requires a paid plan and one of the organization\'s included checks. Wodby-managed routes, wildcard domains and routes behind App Access have no uptime check.
+     * Update the uptime check of a domain
+     */
+    async updateAppRouteUptimeCheckRaw(requestParameters: UpdateAppRouteUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AppRoute>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling updateAppRouteUptimeCheck().'
+            );
+        }
+
+        if (requestParameters['appRouteUptimeCheckInput'] == null) {
+            throw new runtime.RequiredError(
+                'appRouteUptimeCheckInput',
+                'Required parameter "appRouteUptimeCheckInput" was null or undefined when calling updateAppRouteUptimeCheck().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/app-routes/{id}/uptime-check`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['appRouteUptimeCheckInput'],
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Changes the uptime check of the route\'s domain. A domain has one check, so this applies to all of its routes, and omitted fields keep their value. Turning a check on requires a paid plan and one of the organization\'s included checks. Wodby-managed routes, wildcard domains and routes behind App Access have no uptime check.
+     * Update the uptime check of a domain
+     */
+    async updateAppRouteUptimeCheck(requestParameters: UpdateAppRouteUptimeCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppRoute> {
+        const response = await this.updateAppRouteUptimeCheckRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

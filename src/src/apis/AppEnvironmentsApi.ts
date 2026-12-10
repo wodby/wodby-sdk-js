@@ -26,6 +26,8 @@ import type {
   AppEnvironmentMigration,
   AppEnvironmentMigrationInput,
   AppEnvironmentMigrationOperationResult,
+  AppEnvironmentSecretStore,
+  AppEnvironmentSecretStoreInput,
   AppEnvironmentSettingsInput,
   AppEnvironmentStackReconciliationInput,
   AppEnvironmentStackUpgradeChangelog,
@@ -108,6 +110,10 @@ export interface GetAppEnvironmentCICDSettingsRequest {
 }
 
 export interface GetAppEnvironmentMigrationRequest {
+    id: number;
+}
+
+export interface GetAppEnvironmentSecretStoreRequest {
     id: number;
 }
 
@@ -228,6 +234,11 @@ export interface UpdateAppEnvironmentCICDSettingsRequest {
 export interface UpdateAppEnvironmentMaintenanceModeRequest {
     id: number;
     appEnvironmentMaintenanceModeInput: AppEnvironmentMaintenanceModeInput;
+}
+
+export interface UpdateAppEnvironmentSecretStoreRequest {
+    id: number;
+    appEnvironmentSecretStoreInput: AppEnvironmentSecretStoreInput;
 }
 
 export interface UpdateAppEnvironmentSettingsRequest {
@@ -478,6 +489,22 @@ export interface AppEnvironmentsApiInterface {
      * Get app environment migration
      */
     getAppEnvironmentMigration(requestParameters: GetAppEnvironmentMigrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppEnvironmentMigration>;
+
+    /**
+     * Returns the secret store integration the app environment reads its external secrets from. Integration ID 0 means it has none and Wodby keeps all of its secrets.
+     * @summary Get app environment secret store
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AppEnvironmentsApiInterface
+     */
+    getAppEnvironmentSecretStoreRaw(requestParameters: GetAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AppEnvironmentSecretStore>>;
+
+    /**
+     * Returns the secret store integration the app environment reads its external secrets from. Integration ID 0 means it has none and Wodby keeps all of its secrets.
+     * Get app environment secret store
+     */
+    getAppEnvironmentSecretStore(requestParameters: GetAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppEnvironmentSecretStore>;
 
     /**
      * Returns the stack and service revision changes that an app environment stack upgrade would apply.
@@ -897,6 +924,23 @@ export interface AppEnvironmentsApiInterface {
      * Update app environment maintenance mode
      */
     updateAppEnvironmentMaintenanceMode(requestParameters: UpdateAppEnvironmentMaintenanceModeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OperationResult>;
+
+    /**
+     * Changes the secret store integration the app environment reads its external secrets from. Integration ID 0 removes it. The environment reads from the new store on its next deployment.
+     * @summary Update app environment secret store
+     * @param {number} id 
+     * @param {AppEnvironmentSecretStoreInput} appEnvironmentSecretStoreInput 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AppEnvironmentsApiInterface
+     */
+    updateAppEnvironmentSecretStoreRaw(requestParameters: UpdateAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AppEnvironmentSecretStore>>;
+
+    /**
+     * Changes the secret store integration the app environment reads its external secrets from. Integration ID 0 removes it. The environment reads from the new store on its next deployment.
+     * Update app environment secret store
+     */
+    updateAppEnvironmentSecretStore(requestParameters: UpdateAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppEnvironmentSecretStore>;
 
     /**
      * Updates app environment settings and returns the updated app environment.
@@ -1529,6 +1573,45 @@ export class AppEnvironmentsApi extends runtime.BaseAPI implements AppEnvironmen
      */
     async getAppEnvironmentMigration(requestParameters: GetAppEnvironmentMigrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppEnvironmentMigration> {
         const response = await this.getAppEnvironmentMigrationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Returns the secret store integration the app environment reads its external secrets from. Integration ID 0 means it has none and Wodby keeps all of its secrets.
+     * Get app environment secret store
+     */
+    async getAppEnvironmentSecretStoreRaw(requestParameters: GetAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AppEnvironmentSecretStore>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getAppEnvironmentSecretStore().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/app-environments/secret-store/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Returns the secret store integration the app environment reads its external secrets from. Integration ID 0 means it has none and Wodby keeps all of its secrets.
+     * Get app environment secret store
+     */
+    async getAppEnvironmentSecretStore(requestParameters: GetAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppEnvironmentSecretStore> {
+        const response = await this.getAppEnvironmentSecretStoreRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2633,6 +2716,55 @@ export class AppEnvironmentsApi extends runtime.BaseAPI implements AppEnvironmen
      */
     async updateAppEnvironmentMaintenanceMode(requestParameters: UpdateAppEnvironmentMaintenanceModeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OperationResult> {
         const response = await this.updateAppEnvironmentMaintenanceModeRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Changes the secret store integration the app environment reads its external secrets from. Integration ID 0 removes it. The environment reads from the new store on its next deployment.
+     * Update app environment secret store
+     */
+    async updateAppEnvironmentSecretStoreRaw(requestParameters: UpdateAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AppEnvironmentSecretStore>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling updateAppEnvironmentSecretStore().'
+            );
+        }
+
+        if (requestParameters['appEnvironmentSecretStoreInput'] == null) {
+            throw new runtime.RequiredError(
+                'appEnvironmentSecretStoreInput',
+                'Required parameter "appEnvironmentSecretStoreInput" was null or undefined when calling updateAppEnvironmentSecretStore().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/app-environments/secret-store/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['appEnvironmentSecretStoreInput'],
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Changes the secret store integration the app environment reads its external secrets from. Integration ID 0 removes it. The environment reads from the new store on its next deployment.
+     * Update app environment secret store
+     */
+    async updateAppEnvironmentSecretStore(requestParameters: UpdateAppEnvironmentSecretStoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppEnvironmentSecretStore> {
+        const response = await this.updateAppEnvironmentSecretStoreRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

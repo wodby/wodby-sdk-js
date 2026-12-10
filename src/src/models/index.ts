@@ -1842,6 +1842,12 @@ export interface AppEnvironment {
      */
     configurationIssues: Array<AppServiceConfigurationIssue>;
     /**
+     * When the upgrade window deploys stack upgrade changes that still wait under the next_deployment rollout. Absent when nothing waits.
+     * @type {string}
+     * @memberof AppEnvironment
+     */
+    stackRolloutDeadline?: string;
+    /**
      * 
      * @type {AppEnvironmentSettings}
      * @memberof AppEnvironment
@@ -1925,7 +1931,27 @@ export interface AppEnvironmentAutoStackUpgradeSettings {
      * @memberof AppEnvironmentAutoStackUpgradeSettings
      */
     timeWindow?: AutomationTimeWindow;
+    /**
+     * 
+     * @type {AppStackAutoUpgradeRollout}
+     * @memberof AppEnvironmentAutoStackUpgradeSettings
+     */
+    rollout: AppStackAutoUpgradeRollout;
+    /**
+     * With the next_deployment rollout, how many days changes may wait for a deployment before the upgrade window deploys them.
+     * @type {number}
+     * @memberof AppEnvironmentAutoStackUpgradeSettings
+     */
+    maxDeferralDays: number;
+    /**
+     * Whether services whose build inputs changed are built before they are deployed. When false, they keep their last deployed image until their next build, unless the upgrade moved them to another runtime version.
+     * @type {boolean}
+     * @memberof AppEnvironmentAutoStackUpgradeSettings
+     */
+    rebuild: boolean;
 }
+
+
 /**
  * 
  * @export
@@ -1950,7 +1976,27 @@ export interface AppEnvironmentAutoStackUpgradeSettingsInput {
      * @memberof AppEnvironmentAutoStackUpgradeSettingsInput
      */
     timeWindow?: AutomationTimeWindowInput;
+    /**
+     * 
+     * @type {AppStackAutoUpgradeRollout}
+     * @memberof AppEnvironmentAutoStackUpgradeSettingsInput
+     */
+    rollout?: AppStackAutoUpgradeRollout;
+    /**
+     * Omitted keeps the current value, 7 by default.
+     * @type {number}
+     * @memberof AppEnvironmentAutoStackUpgradeSettingsInput
+     */
+    maxDeferralDays?: number;
+    /**
+     * Omitted keeps the current choice, true by default.
+     * @type {boolean}
+     * @memberof AppEnvironmentAutoStackUpgradeSettingsInput
+     */
+    rebuild?: boolean;
 }
+
+
 /**
  * 
  * @export
@@ -2502,6 +2548,38 @@ export interface AppEnvironmentPreview {
      * @memberof AppEnvironmentPreview
      */
     createdAt: string;
+}
+/**
+ * 
+ * @export
+ * @interface AppEnvironmentSecretStore
+ */
+export interface AppEnvironmentSecretStore {
+    /**
+     * 
+     * @type {number}
+     * @memberof AppEnvironmentSecretStore
+     */
+    appEnvironmentId: number;
+    /**
+     * Secret store integration ID, or zero when the environment has none.
+     * @type {number}
+     * @memberof AppEnvironmentSecretStore
+     */
+    secretStoreIntegrationId: number;
+}
+/**
+ * 
+ * @export
+ * @interface AppEnvironmentSecretStoreInput
+ */
+export interface AppEnvironmentSecretStoreInput {
+    /**
+     * Secret store integration ID. Set to zero to remove the secret store.
+     * @type {number}
+     * @memberof AppEnvironmentSecretStoreInput
+     */
+    secretStoreIntegrationId: number;
 }
 /**
  * 
@@ -3475,6 +3553,12 @@ export interface AppRoute {
      */
     attachmentError?: string | null;
     /**
+     * The uptime check of this route's domain, shared by all routes of the domain. Null when the domain can't be checked, which covers routes Wodby manages, wildcard domains and routes behind App Access.
+     * @type {AppRouteUptimeCheck}
+     * @memberof AppRoute
+     */
+    uptimeCheck?: AppRouteUptimeCheck | null;
+    /**
      * 
      * @type {boolean}
      * @memberof AppRoute
@@ -3642,7 +3726,7 @@ export interface AppRouteSettingInput {
 
 
 /**
- * 
+ * ORIGIN_ACCESS is any (default) or cloudflare. It applies to the whole domain, so every path must use the same value. cloudflare makes the domain accept HTTPS only from Cloudflare with Authenticated Origin Pulls and requires HTTPS_REDIRECT true.
  * @export
  */
 export const AppRouteSettingName = {
@@ -3655,7 +3739,8 @@ export const AppRouteSettingName = {
     RequestTimeout: 'REQUEST_TIMEOUT',
     BackendRequestTimeout: 'BACKEND_REQUEST_TIMEOUT',
     RateLimitPerIp: 'RATE_LIMIT_PER_IP',
-    RateLimitTotal: 'RATE_LIMIT_TOTAL'
+    RateLimitTotal: 'RATE_LIMIT_TOTAL',
+    OriginAccess: 'ORIGIN_ACCESS'
 } as const;
 export type AppRouteSettingName = typeof AppRouteSettingName[keyof typeof AppRouteSettingName];
 
@@ -3715,6 +3800,130 @@ export const AppRouteTLSInputModeEnum = {
 } as const;
 export type AppRouteTLSInputModeEnum = typeof AppRouteTLSInputModeEnum[keyof typeof AppRouteTLSInputModeEnum];
 
+/**
+ * 
+ * @export
+ * @interface AppRouteUptimeCheck
+ */
+export interface AppRouteUptimeCheck {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof AppRouteUptimeCheck
+     */
+    enabled: boolean;
+    /**
+     * The path, optionally with a query, requested instead of the route's own path. Null requests the route's path.
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    path?: string | null;
+    /**
+     * Whether only 2xx and 3xx answers count as up. Otherwise any answer below 500 does.
+     * @type {boolean}
+     * @memberof AppRouteUptimeCheck
+     */
+    requireSuccess: boolean;
+    /**
+     * UNKNOWN until the domain has passed a check. PAUSED means the domain has been down for 7 days and is checked once an hour.
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    state: AppRouteUptimeCheckStateEnum;
+    /**
+     * Why the domain isn't checked right now, null while it is. When several apply, the one most directly in the customer's hands is given.
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    inactiveReason?: AppRouteUptimeCheckInactiveReasonEnum | null;
+    /**
+     * When the domain was first seen pointing somewhere. Checks start after this.
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    resolvedAt?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    lastCheckedAt?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof AppRouteUptimeCheck
+     */
+    lastStatusCode?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    lastErrorKind?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof AppRouteUptimeCheck
+     */
+    lastResponseMs?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AppRouteUptimeCheck
+     */
+    downSince?: string | null;
+}
+
+
+/**
+ * @export
+ */
+export const AppRouteUptimeCheckStateEnum = {
+    Unknown: 'UNKNOWN',
+    Up: 'UP',
+    Down: 'DOWN',
+    Paused: 'PAUSED'
+} as const;
+export type AppRouteUptimeCheckStateEnum = typeof AppRouteUptimeCheckStateEnum[keyof typeof AppRouteUptimeCheckStateEnum];
+
+/**
+ * @export
+ */
+export const AppRouteUptimeCheckInactiveReasonEnum = {
+    SwitchedOff: 'SWITCHED_OFF',
+    Plan: 'PLAN',
+    EnvironmentUnavailable: 'ENVIRONMENT_UNAVAILABLE',
+    MaintenanceMode: 'MAINTENANCE_MODE',
+    RoutesDisabled: 'ROUTES_DISABLED',
+    NotResolved: 'NOT_RESOLVED'
+} as const;
+export type AppRouteUptimeCheckInactiveReasonEnum = typeof AppRouteUptimeCheckInactiveReasonEnum[keyof typeof AppRouteUptimeCheckInactiveReasonEnum];
+
+/**
+ * 
+ * @export
+ * @interface AppRouteUptimeCheckInput
+ */
+export interface AppRouteUptimeCheckInput {
+    /**
+     * Switching a check on needs a paid plan and one of the organization's included checks.
+     * @type {boolean}
+     * @memberof AppRouteUptimeCheckInput
+     */
+    enabled?: boolean;
+    /**
+     * A path, optionally with a query, to request instead of the route's own path. An empty string goes back to the route's path.
+     * @type {string}
+     * @memberof AppRouteUptimeCheckInput
+     */
+    path?: string;
+    /**
+     * Whether only 2xx and 3xx answers count as up. Otherwise any answer below 500 does.
+     * @type {boolean}
+     * @memberof AppRouteUptimeCheckInput
+     */
+    requireSuccess?: boolean;
+}
 /**
  * 
  * @export
@@ -4940,6 +5149,12 @@ export interface AppServiceEnvVar {
     valueSecretId?: number | null;
     /**
      * 
+     * @type {SecretStoreRef}
+     * @memberof AppServiceEnvVar
+     */
+    secretStoreRef?: SecretStoreRef | null;
+    /**
+     * 
      * @type {boolean}
      * @memberof AppServiceEnvVar
      */
@@ -5995,6 +6210,17 @@ export interface AppSettingsInput {
      */
     previewEnvironments?: AppPreviewEnvironmentsSettingsInput;
 }
+
+/**
+ * When an automatic stack upgrade deploys the app services it changes. in_window deploys them right after the upgrade. next_deployment applies the upgrade without deploying; the environment's next deployment from a build deploys the changed stateless services, and services that keep data, or anything still waiting after maxDeferralDays, are deployed in the next upgrade window or by a manual deployment. Omitted in input keeps the current rollout.
+ * @export
+ */
+export const AppStackAutoUpgradeRollout = {
+    InWindow: 'in_window',
+    NextDeployment: 'next_deployment'
+} as const;
+export type AppStackAutoUpgradeRollout = typeof AppStackAutoUpgradeRollout[keyof typeof AppStackAutoUpgradeRollout];
+
 /**
  * 
  * @export
@@ -10899,6 +11125,7 @@ export const IntegrationUsageKindEnum = {
     OrganizationRegistry: 'organization_registry',
     AppEnvironmentCi: 'app_environment_ci',
     AppEnvironmentRegistry: 'app_environment_registry',
+    AppEnvironmentSecretStore: 'app_environment_secret_store',
     BackupStorage: 'backup_storage',
     AppBuildCi: 'app_build_ci',
     AppBuildRegistry: 'app_build_registry',
@@ -11920,6 +12147,12 @@ export interface NewAppEnvironmentInput {
     registryIntegrationId?: number | null;
     /**
      * 
+     * @type {number}
+     * @memberof NewAppEnvironmentInput
+     */
+    secretStoreIntegrationId?: number | null;
+    /**
+     * 
      * @type {boolean}
      * @memberof NewAppEnvironmentInput
      */
@@ -12080,6 +12313,12 @@ export interface NewAppInput {
      * @memberof NewAppInput
      */
     registryIntegrationId?: number | null;
+    /**
+     * Omit, use null or 0 to keep all secrets in Wodby, or use an accessible secret store integration ID. A project-owned integration must be shared with the app's project.
+     * @type {number}
+     * @memberof NewAppInput
+     */
+    secretStoreIntegrationId?: number | null;
     /**
      * Defers the automatic initial build and deployment while preserving app environment initialization. Intended for automation that configures the environment before explicitly starting its first build.
      * @type {boolean}
@@ -12327,7 +12566,7 @@ export interface NewAppServiceCronScheduleInput {
     disabled?: boolean | null;
 }
 /**
- * 
+ * Pass either value or secretStoreRef.
  * @export
  * @interface NewAppServiceEnvVarInput
  */
@@ -12355,7 +12594,7 @@ export interface NewAppServiceEnvVarInput {
      * @type {string}
      * @memberof NewAppServiceEnvVarInput
      */
-    value: string;
+    value?: string | null;
     /**
      * 
      * @type {boolean}
@@ -12374,6 +12613,12 @@ export interface NewAppServiceEnvVarInput {
      * @memberof NewAppServiceEnvVarInput
      */
     build?: boolean | null;
+    /**
+     * 
+     * @type {SecretStoreRefInput}
+     * @memberof NewAppServiceEnvVarInput
+     */
+    secretStoreRef?: SecretStoreRefInput | null;
 }
 /**
  * 
@@ -14320,6 +14565,12 @@ export interface OrgCapabilities {
      * @memberof OrgCapabilities
      */
     previewEnvironments: boolean;
+    /**
+     * Whether the organization's plan includes uptime checks of custom domains.
+     * @type {boolean}
+     * @memberof OrgCapabilities
+     */
+    uptimeChecks: boolean;
 }
 /**
  * 
@@ -16228,7 +16479,8 @@ export const SearchIntegrationsInputTypesEnum = {
     Ci: 'CI',
     Smtp: 'SMTP',
     ApplicationAccess: 'APPLICATION_ACCESS',
-    Vpn: 'VPN'
+    Vpn: 'VPN',
+    SecretStore: 'SECRET_STORE'
 } as const;
 export type SearchIntegrationsInputTypesEnum = typeof SearchIntegrationsInputTypesEnum[keyof typeof SearchIntegrationsInputTypesEnum];
 
@@ -16262,6 +16514,56 @@ export const SearchIntegrationsInputEnvTypeEnum = {
 } as const;
 export type SearchIntegrationsInputEnvTypeEnum = typeof SearchIntegrationsInputEnvTypeEnum[keyof typeof SearchIntegrationsInputEnvTypeEnum];
 
+/**
+ * The key in the app environment's secret store an environment variable reads its value from.
+ * @export
+ * @interface SecretStoreRef
+ */
+export interface SecretStoreRef {
+    /**
+     * 
+     * @type {string}
+     * @memberof SecretStoreRef
+     */
+    kind: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SecretStoreRef
+     */
+    key: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SecretStoreRef
+     */
+    property?: string | null;
+}
+/**
+ * A key in the app environment's secret store for an environment variable to read its value from. The variable is available at runtime only.
+ * @export
+ * @interface SecretStoreRefInput
+ */
+export interface SecretStoreRefInput {
+    /**
+     * Which secret store of the environment's integration to read, such as secrets-manager or parameter-store. Required when the integration has more than one.
+     * @type {string}
+     * @memberof SecretStoreRefInput
+     */
+    kind?: string | null;
+    /**
+     * The secret, parameter or 1Password item to read.
+     * @type {string}
+     * @memberof SecretStoreRefInput
+     */
+    key: string;
+    /**
+     * One property of a structured value, such as a JSON field or a 1Password item field.
+     * @type {string}
+     * @memberof SecretStoreRefInput
+     */
+    property?: string | null;
+}
 /**
  * 
  * @export
@@ -16713,7 +17015,8 @@ export const ServiceIntegrationRequirementTypeEnum = {
     Ci: 'CI',
     Smtp: 'SMTP',
     ApplicationAccess: 'APPLICATION_ACCESS',
-    Vpn: 'VPN'
+    Vpn: 'VPN',
+    SecretStore: 'SECRET_STORE'
 } as const;
 export type ServiceIntegrationRequirementTypeEnum = typeof ServiceIntegrationRequirementTypeEnum[keyof typeof ServiceIntegrationRequirementTypeEnum];
 
@@ -20681,7 +20984,7 @@ export interface UpdateAppServiceDatabaseInput {
     databaseUserId?: number | null;
 }
 /**
- * 
+ * Pass value to give the variable its own value, or secretStoreRef to make it read from the app environment's secret store, not both.
  * @export
  * @interface UpdateAppServiceEnvVarInput
  */
@@ -20710,6 +21013,12 @@ export interface UpdateAppServiceEnvVarInput {
      * @memberof UpdateAppServiceEnvVarInput
      */
     build?: boolean | null;
+    /**
+     * 
+     * @type {SecretStoreRefInput}
+     * @memberof UpdateAppServiceEnvVarInput
+     */
+    secretStoreRef?: SecretStoreRefInput | null;
 }
 /**
  * 
@@ -21265,6 +21574,172 @@ export interface UpgradeIntegrationProviderRevisionInput {
      * @memberof UpgradeIntegrationProviderRevisionInput
      */
     dropRemovedFields: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface UptimeCheck
+ */
+export interface UptimeCheck {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof UptimeCheck
+     */
+    enabled: boolean;
+    /**
+     * The path, optionally with a query, requested instead of the route's own path. Null requests the route's path.
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    path?: string | null;
+    /**
+     * Whether only 2xx and 3xx answers count as up. Otherwise any answer below 500 does.
+     * @type {boolean}
+     * @memberof UptimeCheck
+     */
+    requireSuccess: boolean;
+    /**
+     * UNKNOWN until the domain has passed a check. PAUSED means the domain has been down for 7 days and is checked once an hour.
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    state: UptimeCheckStateEnum;
+    /**
+     * Why the domain isn't checked right now, null while it is. When several apply, the one most directly in the customer's hands is given.
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    inactiveReason?: UptimeCheckInactiveReasonEnum | null;
+    /**
+     * When the domain was first seen pointing somewhere. Checks start after this.
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    resolvedAt?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    lastCheckedAt?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    lastStatusCode?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    lastErrorKind?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    lastResponseMs?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    downSince?: string | null;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    id: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof UptimeCheck
+     */
+    host: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    appInstanceId: number;
+    /**
+     * The domain's route to link to, the main or primary one, otherwise the one with the shortest path.
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    routeId: number;
+    /**
+     * The percentage of the last 30 days the domain answered, counted from when it first resolved. Null until it has been checked.
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    uptime30d?: number | null;
+    /**
+     * How many outages started or continued in the last 30 days.
+     * @type {number}
+     * @memberof UptimeCheck
+     */
+    incidents30d: number;
+}
+
+
+/**
+ * @export
+ */
+export const UptimeCheckStateEnum = {
+    Unknown: 'UNKNOWN',
+    Up: 'UP',
+    Down: 'DOWN',
+    Paused: 'PAUSED'
+} as const;
+export type UptimeCheckStateEnum = typeof UptimeCheckStateEnum[keyof typeof UptimeCheckStateEnum];
+
+/**
+ * @export
+ */
+export const UptimeCheckInactiveReasonEnum = {
+    SwitchedOff: 'SWITCHED_OFF',
+    Plan: 'PLAN',
+    EnvironmentUnavailable: 'ENVIRONMENT_UNAVAILABLE',
+    MaintenanceMode: 'MAINTENANCE_MODE',
+    RoutesDisabled: 'ROUTES_DISABLED',
+    NotResolved: 'NOT_RESOLVED'
+} as const;
+export type UptimeCheckInactiveReasonEnum = typeof UptimeCheckInactiveReasonEnum[keyof typeof UptimeCheckInactiveReasonEnum];
+
+/**
+ * 
+ * @export
+ * @interface UptimeCheckOverview
+ */
+export interface UptimeCheckOverview {
+    /**
+     * How many domains the organization's checks can cover. Null means no limit.
+     * @type {number}
+     * @memberof UptimeCheckOverview
+     */
+    included: number | null;
+    /**
+     * How many of the organization's checks are on, in all of its projects.
+     * @type {number}
+     * @memberof UptimeCheckOverview
+     */
+    used: number;
+    /**
+     * The monthly price in USD of each check beyond the included ones. Null when the organization can't have more checks than included.
+     * @type {number}
+     * @memberof UptimeCheckOverview
+     */
+    pricePerExtraDomain: number | null;
+    /**
+     * 
+     * @type {Array<UptimeCheck>}
+     * @memberof UptimeCheckOverview
+     */
+    checks: Array<UptimeCheck>;
 }
 /**
  * 
