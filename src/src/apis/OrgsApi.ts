@@ -15,8 +15,13 @@
 
 import * as runtime from '../runtime';
 import type {
+  AlertDestination,
+  AlertDestinationInput,
+  AlertRecipients,
+  AlertRecipientsInput,
   AppServiceCapacityPreflight,
   AppServiceCapacityPreflightRequest,
+  OperationResult,
   Org,
   OrgSettingsInput,
   OrgSubscriptionDetails,
@@ -26,9 +31,24 @@ import type {
   UpdateOrgRequest,
 } from '../models/index';
 
+export interface CreateAlertDestinationRequest {
+    alertDestinationInput: AlertDestinationInput;
+}
+
+export interface DeleteAlertDestinationRequest {
+    id: number;
+}
+
 export interface ExportOrgUsageCSVRequest {
     id: number;
     periodStart?: string;
+}
+
+export interface GetAlertRecipientsRequest {
+    notification: GetAlertRecipientsNotificationEnum;
+    scope: GetAlertRecipientsScopeEnum;
+    orgId?: number;
+    scopeId?: number;
 }
 
 export interface GetOrgRequest {
@@ -44,6 +64,10 @@ export interface GetOrgUsageRequest {
     periodStart?: string;
 }
 
+export interface ListAlertDestinationsRequest {
+    orgId?: number;
+}
+
 export interface ListOrgUsagePeriodsRequest {
     id: number;
 }
@@ -51,6 +75,14 @@ export interface ListOrgUsagePeriodsRequest {
 export interface PreflightAppServiceCapacityRequest {
     id: number;
     appServiceCapacityPreflightRequest: AppServiceCapacityPreflightRequest;
+}
+
+export interface ResendAlertDestinationConfirmationRequest {
+    id: number;
+}
+
+export interface SetAlertRecipientsRequest {
+    alertRecipientsInput: AlertRecipientsInput;
 }
 
 export interface UpdateOrgOperationRequest {
@@ -71,6 +103,38 @@ export interface UpdateOrgSettingsRequest {
  */
 export interface OrgsApiInterface {
     /**
+     * Adds a member or an email address to the organization\'s alert destinations, up to 20. An email address receives a confirmation email and gets no alert until its owner confirms it. Organization owners and admins only.
+     * @summary Create alert destination
+     * @param {AlertDestinationInput} alertDestinationInput 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgsApiInterface
+     */
+    createAlertDestinationRaw(requestParameters: CreateAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertDestination>>;
+
+    /**
+     * Adds a member or an email address to the organization\'s alert destinations, up to 20. An email address receives a confirmation email and gets no alert until its owner confirms it. Organization owners and admins only.
+     * Create alert destination
+     */
+    createAlertDestination(requestParameters: CreateAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertDestination>;
+
+    /**
+     * Removes a destination from the organization and from every recipients list. A list left empty falls back to the wider one. Organization owners and admins only.
+     * @summary Delete alert destination
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgsApiInterface
+     */
+    deleteAlertDestinationRaw(requestParameters: DeleteAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OperationResult>>;
+
+    /**
+     * Removes a destination from the organization and from every recipients list. A list left empty falls back to the wider one. Organization owners and admins only.
+     * Delete alert destination
+     */
+    deleteAlertDestination(requestParameters: DeleteAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OperationResult>;
+
+    /**
      * Returns the usage report as CSV with one row per project and billing item and the columns period_start, period_end, project_id, project_name, project_title, item, quantity, unit, amount_usd, and invoice_share_usd, which is empty while the invoiced amount is unknown. Requires billing-view access to the organization.
      * @summary Export org usage by project as CSV
      * @param {number} id 
@@ -86,6 +150,25 @@ export interface OrgsApiInterface {
      * Export org usage by project as CSV
      */
     exportOrgUsageCSV(requestParameters: ExportOrgUsageCSVRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string>;
+
+    /**
+     * Returns who receives a notification in a scope, its own list, else the organization\'s, else the organization\'s owners and admins. Needs organization-wide view access, and view access to a domain\'s environment.
+     * @summary Get alert recipients
+     * @param {'UPTIME_CHECK'} notification 
+     * @param {'ORG' | 'UPTIME_CHECK'} scope 
+     * @param {number} [orgId] Optional for API-key requests; defaults to the API key\&#39;s organization. If provided, it must match the key\&#39;s organization.
+     * @param {number} [scopeId] The uptime check\&#39;s ID for scope UPTIME_CHECK.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgsApiInterface
+     */
+    getAlertRecipientsRaw(requestParameters: GetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertRecipients>>;
+
+    /**
+     * Returns who receives a notification in a scope, its own list, else the organization\'s, else the organization\'s owners and admins. Needs organization-wide view access, and view access to a domain\'s environment.
+     * Get alert recipients
+     */
+    getAlertRecipients(requestParameters: GetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertRecipients>;
 
     /**
      * Returns the org identified by the request path.
@@ -137,6 +220,22 @@ export interface OrgsApiInterface {
     getOrgUsage(requestParameters: GetOrgUsageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OrgUsageReport>;
 
     /**
+     * Returns the members and email addresses the organization can send alerts to, oldest first. Needs organization-wide view access.
+     * @summary List alert destinations
+     * @param {number} [orgId] Optional for API-key requests; defaults to the API key\&#39;s organization. If provided, it must match the key\&#39;s organization.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgsApiInterface
+     */
+    listAlertDestinationsRaw(requestParameters: ListAlertDestinationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AlertDestination>>>;
+
+    /**
+     * Returns the members and email addresses the organization can send alerts to, oldest first. Needs organization-wide view access.
+     * List alert destinations
+     */
+    listAlertDestinations(requestParameters: ListAlertDestinationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AlertDestination>>;
+
+    /**
      * Returns the billing periods available in the usage report, newest first, including the current period. Requires billing-view access to the organization.
      * @summary List org usage periods
      * @param {number} id 
@@ -185,6 +284,38 @@ export interface OrgsApiInterface {
     preflightAppServiceCapacity(requestParameters: PreflightAppServiceCapacityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AppServiceCapacityPreflight>;
 
     /**
+     * Sends an email destination a new confirmation link, at most once every 5 minutes, also after its owner stopped alerts. Organization owners and admins only.
+     * @summary Resend alert destination confirmation
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgsApiInterface
+     */
+    resendAlertDestinationConfirmationRaw(requestParameters: ResendAlertDestinationConfirmationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertDestination>>;
+
+    /**
+     * Sends an email destination a new confirmation link, at most once every 5 minutes, also after its owner stopped alerts. Organization owners and admins only.
+     * Resend alert destination confirmation
+     */
+    resendAlertDestinationConfirmation(requestParameters: ResendAlertDestinationConfirmationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertDestination>;
+
+    /**
+     * Sets who receives a notification in a scope. An empty list removes the scope\'s own list, so the wider one applies again. The organization\'s list needs an owner or admin; a domain\'s list needs permission to change its environment.
+     * @summary Set alert recipients
+     * @param {AlertRecipientsInput} alertRecipientsInput 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgsApiInterface
+     */
+    setAlertRecipientsRaw(requestParameters: SetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertRecipients>>;
+
+    /**
+     * Sets who receives a notification in a scope. An empty list removes the scope\'s own list, so the wider one applies again. The organization\'s list needs an owner or admin; a domain\'s list needs permission to change its environment.
+     * Set alert recipients
+     */
+    setAlertRecipients(requestParameters: SetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertRecipients>;
+
+    /**
      * Updates the org and returns the updated resource.
      * @summary Update org
      * @param {number} id 
@@ -224,6 +355,87 @@ export interface OrgsApiInterface {
  * 
  */
 export class OrgsApi extends runtime.BaseAPI implements OrgsApiInterface {
+
+    /**
+     * Adds a member or an email address to the organization\'s alert destinations, up to 20. An email address receives a confirmation email and gets no alert until its owner confirms it. Organization owners and admins only.
+     * Create alert destination
+     */
+    async createAlertDestinationRaw(requestParameters: CreateAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertDestination>> {
+        if (requestParameters['alertDestinationInput'] == null) {
+            throw new runtime.RequiredError(
+                'alertDestinationInput',
+                'Required parameter "alertDestinationInput" was null or undefined when calling createAlertDestination().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/alert-destinations`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['alertDestinationInput'],
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Adds a member or an email address to the organization\'s alert destinations, up to 20. An email address receives a confirmation email and gets no alert until its owner confirms it. Organization owners and admins only.
+     * Create alert destination
+     */
+    async createAlertDestination(requestParameters: CreateAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertDestination> {
+        const response = await this.createAlertDestinationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Removes a destination from the organization and from every recipients list. A list left empty falls back to the wider one. Organization owners and admins only.
+     * Delete alert destination
+     */
+    async deleteAlertDestinationRaw(requestParameters: DeleteAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OperationResult>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteAlertDestination().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/alert-destinations/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Removes a destination from the organization and from every recipients list. A list left empty falls back to the wider one. Organization owners and admins only.
+     * Delete alert destination
+     */
+    async deleteAlertDestination(requestParameters: DeleteAlertDestinationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OperationResult> {
+        const response = await this.deleteAlertDestinationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Returns the usage report as CSV with one row per project and billing item and the columns period_start, period_end, project_id, project_name, project_title, item, quantity, unit, amount_usd, and invoice_share_usd, which is empty while the invoiced amount is unknown. Requires billing-view access to the organization.
@@ -269,6 +481,68 @@ export class OrgsApi extends runtime.BaseAPI implements OrgsApiInterface {
      */
     async exportOrgUsageCSV(requestParameters: ExportOrgUsageCSVRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string> {
         const response = await this.exportOrgUsageCSVRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Returns who receives a notification in a scope, its own list, else the organization\'s, else the organization\'s owners and admins. Needs organization-wide view access, and view access to a domain\'s environment.
+     * Get alert recipients
+     */
+    async getAlertRecipientsRaw(requestParameters: GetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertRecipients>> {
+        if (requestParameters['notification'] == null) {
+            throw new runtime.RequiredError(
+                'notification',
+                'Required parameter "notification" was null or undefined when calling getAlertRecipients().'
+            );
+        }
+
+        if (requestParameters['scope'] == null) {
+            throw new runtime.RequiredError(
+                'scope',
+                'Required parameter "scope" was null or undefined when calling getAlertRecipients().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['orgId'] != null) {
+            queryParameters['orgId'] = requestParameters['orgId'];
+        }
+
+        if (requestParameters['notification'] != null) {
+            queryParameters['notification'] = requestParameters['notification'];
+        }
+
+        if (requestParameters['scope'] != null) {
+            queryParameters['scope'] = requestParameters['scope'];
+        }
+
+        if (requestParameters['scopeId'] != null) {
+            queryParameters['scopeId'] = requestParameters['scopeId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/alert-recipients`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Returns who receives a notification in a scope, its own list, else the organization\'s, else the organization\'s owners and admins. Needs organization-wide view access, and view access to a domain\'s environment.
+     * Get alert recipients
+     */
+    async getAlertRecipients(requestParameters: GetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertRecipients> {
+        const response = await this.getAlertRecipientsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -394,6 +668,42 @@ export class OrgsApi extends runtime.BaseAPI implements OrgsApiInterface {
     }
 
     /**
+     * Returns the members and email addresses the organization can send alerts to, oldest first. Needs organization-wide view access.
+     * List alert destinations
+     */
+    async listAlertDestinationsRaw(requestParameters: ListAlertDestinationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AlertDestination>>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['orgId'] != null) {
+            queryParameters['orgId'] = requestParameters['orgId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/alert-destinations`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Returns the members and email addresses the organization can send alerts to, oldest first. Needs organization-wide view access.
+     * List alert destinations
+     */
+    async listAlertDestinations(requestParameters: ListAlertDestinationsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AlertDestination>> {
+        const response = await this.listAlertDestinationsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Returns the billing periods available in the usage report, newest first, including the current period. Requires billing-view access to the organization.
      * List org usage periods
      */
@@ -514,6 +824,87 @@ export class OrgsApi extends runtime.BaseAPI implements OrgsApiInterface {
     }
 
     /**
+     * Sends an email destination a new confirmation link, at most once every 5 minutes, also after its owner stopped alerts. Organization owners and admins only.
+     * Resend alert destination confirmation
+     */
+    async resendAlertDestinationConfirmationRaw(requestParameters: ResendAlertDestinationConfirmationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertDestination>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling resendAlertDestinationConfirmation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/alert-destinations/{id}/actions/resend-confirmation`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Sends an email destination a new confirmation link, at most once every 5 minutes, also after its owner stopped alerts. Organization owners and admins only.
+     * Resend alert destination confirmation
+     */
+    async resendAlertDestinationConfirmation(requestParameters: ResendAlertDestinationConfirmationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertDestination> {
+        const response = await this.resendAlertDestinationConfirmationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Sets who receives a notification in a scope. An empty list removes the scope\'s own list, so the wider one applies again. The organization\'s list needs an owner or admin; a domain\'s list needs permission to change its environment.
+     * Set alert recipients
+     */
+    async setAlertRecipientsRaw(requestParameters: SetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlertRecipients>> {
+        if (requestParameters['alertRecipientsInput'] == null) {
+            throw new runtime.RequiredError(
+                'alertRecipientsInput',
+                'Required parameter "alertRecipientsInput" was null or undefined when calling setAlertRecipients().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.apiKey) {
+            headerParameters["X-API-KEY"] = await this.configuration.apiKey("X-API-KEY"); // apiKeyHeader authentication
+        }
+
+        const response = await this.request({
+            path: `/alert-recipients`,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['alertRecipientsInput'],
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Sets who receives a notification in a scope. An empty list removes the scope\'s own list, so the wider one applies again. The organization\'s list needs an owner or admin; a domain\'s list needs permission to change its environment.
+     * Set alert recipients
+     */
+    async setAlertRecipients(requestParameters: SetAlertRecipientsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlertRecipients> {
+        const response = await this.setAlertRecipientsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Updates the org and returns the updated resource.
      * Update org
      */
@@ -612,3 +1003,19 @@ export class OrgsApi extends runtime.BaseAPI implements OrgsApiInterface {
     }
 
 }
+
+/**
+ * @export
+ */
+export const GetAlertRecipientsNotificationEnum = {
+    UptimeCheck: 'UPTIME_CHECK'
+} as const;
+export type GetAlertRecipientsNotificationEnum = typeof GetAlertRecipientsNotificationEnum[keyof typeof GetAlertRecipientsNotificationEnum];
+/**
+ * @export
+ */
+export const GetAlertRecipientsScopeEnum = {
+    Org: 'ORG',
+    UptimeCheck: 'UPTIME_CHECK'
+} as const;
+export type GetAlertRecipientsScopeEnum = typeof GetAlertRecipientsScopeEnum[keyof typeof GetAlertRecipientsScopeEnum];

@@ -318,6 +318,207 @@ export interface AgentChatToolTarget {
 /**
  * 
  * @export
+ * @interface AlertDestination
+ */
+export interface AlertDestination {
+    /**
+     * 
+     * @type {number}
+     * @memberof AlertDestination
+     */
+    id: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    kind: AlertDestinationKindEnum;
+    /**
+     * The member's name, or an optional label for an email address.
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    name: string;
+    /**
+     * The member, for a MEMBER destination.
+     * @type {number}
+     * @memberof AlertDestination
+     */
+    userId: number | null;
+    /**
+     * Where alerts go, the member's primary email address or the email destination's address.
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    email: string | null;
+    /**
+     * Whether alerts are sent to it, always for a member, and for an email address once confirmed and until it unsubscribes.
+     * @type {boolean}
+     * @memberof AlertDestination
+     */
+    active: boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    confirmedAt: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    unsubscribedAt: string | null;
+    /**
+     * When the last confirmation email was sent. Another can be sent 5 minutes later.
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    confirmationSentAt: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertDestination
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const AlertDestinationKindEnum = {
+    Member: 'MEMBER',
+    Email: 'EMAIL'
+} as const;
+export type AlertDestinationKindEnum = typeof AlertDestinationKindEnum[keyof typeof AlertDestinationKindEnum];
+
+/**
+ * 
+ * @export
+ * @interface AlertDestinationInput
+ */
+export interface AlertDestinationInput {
+    /**
+     * 
+     * @type {number}
+     * @memberof AlertDestinationInput
+     */
+    orgId: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertDestinationInput
+     */
+    kind: AlertDestinationInputKindEnum;
+    /**
+     * A label for an email address. A member destination uses the member's name when it is empty.
+     * @type {string}
+     * @memberof AlertDestinationInput
+     */
+    name?: string;
+    /**
+     * The member, for kind MEMBER.
+     * @type {number}
+     * @memberof AlertDestinationInput
+     */
+    userId?: number;
+    /**
+     * The address, for kind EMAIL. It receives a confirmation email.
+     * @type {string}
+     * @memberof AlertDestinationInput
+     */
+    email?: string;
+}
+
+
+/**
+ * @export
+ */
+export const AlertDestinationInputKindEnum = {
+    Member: 'MEMBER',
+    Email: 'EMAIL'
+} as const;
+export type AlertDestinationInputKindEnum = typeof AlertDestinationInputKindEnum[keyof typeof AlertDestinationInputKindEnum];
+
+/**
+ * 
+ * @export
+ * @interface AlertRecipients
+ */
+export interface AlertRecipients {
+    /**
+     * Whether the scope has no list of its own. Then the organization's list applies, and without one the organization's owners and admins.
+     * @type {boolean}
+     * @memberof AlertRecipients
+     */
+    inherited: boolean;
+    /**
+     * The destinations that receive the notification. Empty when the owners and admins receive it.
+     * @type {Array<AlertDestination>}
+     * @memberof AlertRecipients
+     */
+    destinations: Array<AlertDestination>;
+}
+/**
+ * 
+ * @export
+ * @interface AlertRecipientsInput
+ */
+export interface AlertRecipientsInput {
+    /**
+     * 
+     * @type {number}
+     * @memberof AlertRecipientsInput
+     */
+    orgId: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertRecipientsInput
+     */
+    notification: AlertRecipientsInputNotificationEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof AlertRecipientsInput
+     */
+    scope: AlertRecipientsInputScopeEnum;
+    /**
+     * The uptime check's ID for scope UPTIME_CHECK.
+     * @type {number}
+     * @memberof AlertRecipientsInput
+     */
+    scopeId?: number;
+    /**
+     * The destinations that receive the notification. An empty list removes the scope's own list.
+     * @type {Array<number>}
+     * @memberof AlertRecipientsInput
+     */
+    destinationIds: Array<number>;
+}
+
+
+/**
+ * @export
+ */
+export const AlertRecipientsInputNotificationEnum = {
+    UptimeCheck: 'UPTIME_CHECK'
+} as const;
+export type AlertRecipientsInputNotificationEnum = typeof AlertRecipientsInputNotificationEnum[keyof typeof AlertRecipientsInputNotificationEnum];
+
+/**
+ * @export
+ */
+export const AlertRecipientsInputScopeEnum = {
+    Org: 'ORG',
+    UptimeCheck: 'UPTIME_CHECK'
+} as const;
+export type AlertRecipientsInputScopeEnum = typeof AlertRecipientsInputScopeEnum[keyof typeof AlertRecipientsInputScopeEnum];
+
+/**
+ * 
+ * @export
  * @interface App
  */
 export interface App {
